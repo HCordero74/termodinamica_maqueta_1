@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Termodinámica | Gestión & Control Industrial</title>
+  <meta name="description" content="Ingeniería aplicada, gestión de mantenimiento industrial, control térmico, telemetría SCADA, obras, limpieza técnica y cumplimiento normativo DS 10 MINSAL / SEC en Chile." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              dark: '#060B14',
+              panel: '#0D1522',
+              card: '#121D2F',
+              orange: '#FF5A00',
+              amber: '#F59E0B',
+              cyan: '#06B6D4',
+              emerald: '#10B981'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: #060B14;
+      color: #F1F5F9;
+      margin: 0;
+      padding: 0;
+    }
+
+    .grid-bg {
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    }
+
+    .glow-orange {
+      box-shadow: 0 0 25px rgba(255, 90, 0, 0.25);
+    }
+
+    .glow-cyan {
+      box-shadow: 0 0 25px rgba(6, 182, 212, 0.2);
+    }
+
+    /* Scrollbar personalizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #060B14;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FF5A00;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-orange selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- NAVBAR RESPONSIVA (CELULAR, TABLET Y DESKTOP)                        -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-brand-dark/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+
+      <!-- Identidad de Marca -->
+      <a href="#inicio" class="flex items-center gap-3 min-w-0 group">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-gradient-to-br from-brand-orange to-amber-600 flex items-center justify-center shadow-lg shadow-brand-orange/20 group-hover:scale-105 transition-transform">
+          <i data-lucide="cpu" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <span class="block font-extrabold text-base sm:text-xl tracking-tight text-white truncate">TERMODINÁMICA</span>
+          <span class="block font-mono text-[9px] sm:text-[11px] tracking-widest text-brand-orange uppercase truncate">Gestión &amp; Control Industrial</span>
+        </div>
+      </a>
+
+      <!-- Navegación Desktop -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#servicios" class="hover:text-brand-orange transition-colors">Especialidades</a>
+        <a href="#telemetria" class="hover:text-brand-cyan transition-colors">Simulador SCADA</a>
+        <a href="#galeria" class="hover:text-brand-orange transition-colors">Galería en Terreno</a>
+        <a href="#normativa" class="hover:text-brand-orange transition-colors">Normativa DS 10 / SEC</a>
+        <a href="#cotizador" class="hover:text-brand-orange transition-colors">Cotizador Técnico</a>
+      </nav>
+
+      <!-- Botón Acción Desktop/Tablet -->
+      <div class="hidden md:flex items-center gap-3 shrink-0">
+        <a href="#cotizador" class="px-4 py-2.5 rounded-lg bg-brand-orange hover:bg-orange-600 text-white font-semibold text-sm transition-all shadow-lg shadow-brand-orange/20 flex items-center gap-2">
+          <i data-lucide="file-check-2" class="w-4 h-4"></i>
+          <span>Solicitar Visita</span>
+        </a>
+      </div>
+
+      <!-- Botón Menú Móvil -->
+      <button id="mobile-menu-btn" aria-label="Abrir o cerrar menú de navegación" class="lg:hidden shrink-0 w-11 h-11 rounded-xl border border-brand-orange/50 bg-brand-panel flex items-center justify-center text-white hover:bg-brand-orange/20 transition-colors">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <!-- Menú Desplegable Móvil / Tablet -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-brand-panel border-b border-slate-800 px-5 pt-3 pb-6 space-y-2.5">
+      <a href="#servicios" class="mobile-link block py-2.5 px-3.5 rounded-lg text-slate-200 hover:bg-slate-800/70 font-medium">Especialidades Técnicas</a>
+      <a href="#telemetria" class="mobile-link block py-2.5 px-3.5 rounded-lg text-slate-200 hover:bg-slate-800/70 font-medium">Simulador SCADA en Vivo</a>
+      <a href="#galeria" class="mobile-link block py-2.5 px-3.5 rounded-lg text-slate-200 hover:bg-slate-800/70 font-medium">Galería Fotográfica en Terreno</a>
+      <a href="#normativa" class="mobile-link block py-2.5 px-3.5 rounded-lg text-slate-200 hover:bg-slate-800/70 font-medium">Cumplimiento DS 10 MINSAL / SEC</a>
+      <a href="#cotizador" class="mobile-link block py-3 px-4 rounded-xl bg-brand-orange text-white text-center font-bold mt-3">Evaluar Requerimiento Técnico</a>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- HERO PRINCIPAL                                                        -->
+  <!-- ===================================================================== -->
+  <section id="inicio" class="relative pt-28 pb-16 sm:pt-36 sm:pb-24 grid-bg overflow-hidden">
+    <!-- Halo luminoso decorativo -->
+    <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 bg-brand-orange/15 rounded-full blur-3xl"></div>
+    <div class="pointer-events-none absolute top-1/3 -right-24 w-72 h-72 sm:w-96 sm:h-96 bg-brand-cyan/10 rounded-full blur-3xl"></div>
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+        <!-- Columna Izquierda: Propuesta de Valor -->
+        <div class="lg:col-span-7 min-w-0">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-panel border border-brand-cyan/30 mb-6 max-w-full">
+            <span class="w-2 h-2 rounded-full bg-brand-cyan animate-ping shrink-0"></span>
+            <span class="font-mono text-[11px] sm:text-xs text-brand-cyan tracking-wider uppercase truncate">
+              Ingeniería Aplicada • Continuidad Operacional
+            </span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12] mb-6 break-words">
+            Gestión de Activos,
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-amber-400">Control Térmico</span>
+            &amp;
+            <span class="text-brand-cyan">Telemetría</span> Industrial
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed mb-8 max-w-2xl">
+            Optimizamos la disponibilidad, eficiencia y seguridad de plantas industriales, industria alimentaria, faenas y salas de calderas en Chile. Integramos gestión de mantenimiento en terreno, sistemas HVAC/UMAS, instrumentación, limpieza técnica y cumplimiento normativo <strong class="text-white">DS 10 MINSAL</strong> y <strong class="text-white">SEC</strong>.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-4">
+            <a href="#cotizador" class="w-full sm:w-auto justify-center px-6 py-4 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold text-base transition-all glow-orange flex items-center gap-2.5">
+              <i data-lucide="clipboard-check" class="w-5 h-5 shrink-0"></i>
+              <span>Evaluar Requerimiento Técnico</span>
+            </a>
+            <a href="#telemetria" class="w-full sm:w-auto justify-center px-6 py-4 rounded-xl bg-brand-panel hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-base transition-all flex items-center gap-2.5">
+              <i data-lucide="activity" class="w-5 h-5 text-brand-cyan shrink-0"></i>
+              <span>Probar Panel SCADA</span>
+            </a>
+          </div>
+
+          <!-- Indicadores Clave -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-6 mt-10 pt-8 border-t border-slate-800/80">
+            <div class="min-w-0">
+              <div class="text-xl sm:text-3xl font-extrabold text-white font-mono">99.4%</div>
+              <div class="text-xs sm:text-sm text-slate-400 mt-1">Disponibilidad Operacional</div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xl sm:text-3xl font-extrabold text-brand-cyan font-mono">24/7</div>
+              <div class="text-xs sm:text-sm text-slate-400 mt-1">Soporte &amp; Respuesta</div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xl sm:text-3xl font-extrabold text-brand-orange font-mono">100%</div>
+              <div class="text-xs sm:text-sm text-slate-400 mt-1">Enfoque DS 10 / PTS</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Tarjeta Operacional + Fotografía Destacada -->
+        <div class="lg:col-span-5 min-w-0 space-y-5">
+          <!-- Fotografía principal en el Hero (reemplaza 'src' por tu foto real) -->
+          <div class="relative rounded-2xl overflow-hidden border border-slate-800 bg-brand-panel shadow-2xl">
+            <img
+              src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80"
+              alt="Ingeniería de mantenimiento y control industrial en planta"
+              class="w-full h-48 sm:h-56 object-cover object-center"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/30 to-transparent"></div>
+            <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-white bg-brand-dark/80 border border-slate-700/80 px-2.5 py-1 rounded-md">
+                Operación &amp; Control en Terreno
+              </span>
+              <span class="font-mono text-[11px] text-emerald-400 bg-emerald-950/80 border border-emerald-500/30 px-2.5 py-1 rounded-md">
+                ZONA CENTRO &amp; NORTE CHICO
+              </span>
+            </div>
+          </div>
+
+          <!-- Resumen de Líneas Críticas -->
+          <div class="bg-brand-panel border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800 gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                <span class="font-mono text-xs text-slate-300 uppercase tracking-wider truncate">Líneas Críticas de Servicio</span>
+              </div>
+              <span class="font-mono text-xs px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">ACTIVO</span>
+            </div>
+
+            <div class="space-y-3.5">
+              <div class="p-3.5 rounded-xl bg-brand-card/80 border border-slate-800/90 flex items-start gap-3.5">
+                <div class="p-2.5 rounded-lg bg-brand-orange/15 text-brand-orange shrink-0">
+                  <i data-lucide="flame" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-bold text-white text-sm sm:text-base">Generación de Vapor &amp; Combustión</h3>
+                  <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Análisis de gases (CO/O₂), eficiencia térmica, calderas y cumplimiento DS 10.</p>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-brand-card/80 border border-slate-800/90 flex items-start gap-3.5">
+                <div class="p-2.5 rounded-lg bg-brand-cyan/15 text-brand-cyan shrink-0">
+                  <i data-lucide="wind" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-bold text-white text-sm sm:text-base">Sistemas HVAC, UMAS &amp; Extracción</h3>
+                  <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Inyección y extracción de aire en plantas alimentarias, salas limpias y procesos críticos.</p>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-brand-card/80 border border-slate-800/90 flex items-start gap-3.5">
+                <div class="p-2.5 rounded-lg bg-amber-500/15 text-amber-400 shrink-0">
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-bold text-white text-sm sm:text-base">Gestión de Mantenimiento en Terreno</h3>
+                  <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Planes preventivos, matrices de riesgo, PTS, obras y limpieza técnica industrial.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ESPECIALIDADES TÉCNICAS INTERACTIVAS (CON FOTOGRAFÍAS Y MODAL)        -->
+  <!-- ===================================================================== -->
+  <section id="servicios" class="py-16 sm:py-24 bg-brand-panel/50 border-y border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div class="min-w-0">
+          <span class="font-mono text-xs uppercase tracking-widest text-brand-orange">Portafolio de Ingeniería</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-2">Especialidades &amp; Soluciones en Planta</h2>
+          <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
+            Filtra por área operativa o haz clic en <strong class="text-white">Ver Ficha Técnica</strong> para revisar el alcance y los entregables de cada servicio.
+          </p>
+        </div>
+
+        <!-- Botones de Filtro -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterServices('all')" class="filter-btn active px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-brand-orange text-white transition-all" data-filter="all">Todas</button>
+          <button onclick="filterServices('termica')" class="filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-brand-card text-slate-300 hover:text-white border border-slate-700 transition-all" data-filter="termica">Térmica &amp; HVAC</button>
+          <button onclick="filterServices('mantenimiento')" class="filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-brand-card text-slate-300 hover:text-white border border-slate-700 transition-all" data-filter="mantenimiento">Mantenimiento</button>
+          <button onclick="filterServices('infraestructura')" class="filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-brand-card text-slate-300 hover:text-white border border-slate-700 transition-all" data-filter="infraestructura">Obras &amp; Sanitización</button>
+        </div>
+      </div>
+
+      <!-- Grid Dinámico de Especialidades -->
+      <div id="services-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Renderizado por JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SIMULADOR TELEMETRÍA SCADA INTERACTIVO                                -->
+  <!-- ===================================================================== -->
+  <section id="telemetria" class="py-16 sm:py-24 relative">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      <div class="mb-10 max-w-3xl">
+        <span class="font-mono text-xs uppercase tracking-widest text-brand-cyan">Control &amp; Automatización</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-2">Simulador Interactivo de Sala de Máquinas &amp; HVAC</h2>
+        <p class="text-slate-400 text-sm sm:text-base mt-3">
+          Visualiza cómo supervisamos variables críticas en tiempo real. Cambia entre régimen nominal, alta demanda o simulación de alerta para observar la respuesta del sistema.
+        </p>
+      </div>
+
+      <div class="bg-brand-panel border border-slate-800 rounded-2xl p-5 sm:p-8 shadow-2xl">
+        <!-- Controles Superiores SCADA -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-800">
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <button onclick="setScadaMode('normal')" id="btn-scada-normal" class="px-4 py-2 rounded-lg font-mono text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 transition-all">
+              ● RÉGIMEN NOMINAL
+            </button>
+            <button onclick="setScadaMode('peak')" id="btn-scada-peak" class="px-4 py-2 rounded-lg font-mono text-xs font-bold bg-brand-card text-slate-300 border border-slate-700 hover:border-amber-500/50 transition-all">
+              ▲ ALTA DEMANDA
+            </button>
+            <button onclick="setScadaMode('alarm')" id="btn-scada-alarm" class="px-4 py-2 rounded-lg font-mono text-xs font-bold bg-brand-card text-slate-300 border border-slate-700 hover:border-red-500/50 transition-all">
+              ■ SIMULAR FALLA / ALERTA
+            </button>
+          </div>
+          <div class="font-mono text-xs text-slate-400 break-words">
+            PLC: <span class="text-white">SIEMENS S7-1200</span> • MUESTREO: <span class="text-brand-cyan">1000 ms</span>
+          </div>
+        </div>
+
+        <!-- Indicadores KPI SCADA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6">
+          <div class="bg-brand-card border border-slate-800 rounded-xl p-4 sm:p-5 min-w-0">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-mono mb-2 gap-2">
+              <span class="truncate">PRESIÓN VAPOR CALDERA</span>
+              <i data-lucide="gauge" class="w-4 h-4 text-brand-orange shrink-0"></i>
+            </div>
+            <div class="text-2xl sm:text-3xl font-extrabold font-mono text-white" id="kpi-pressure">8.4 <span class="text-sm font-normal text-slate-400">bar</span></div>
+            <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+              <div id="bar-pressure" class="bg-brand-orange h-full transition-all duration-500" style="width: 68%"></div>
+            </div>
+          </div>
+
+          <div class="bg-brand-card border border-slate-800 rounded-xl p-4 sm:p-5 min-w-0">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-mono mb-2 gap-2">
+              <span class="truncate">TEMP. INYECCIÓN UMA-01</span>
+              <i data-lucide="thermometer" class="w-4 h-4 text-brand-cyan shrink-0"></i>
+            </div>
+            <div class="text-2xl sm:text-3xl font-extrabold font-mono text-white" id="kpi-temp">18.5 <span class="text-sm font-normal text-slate-400">°C</span></div>
+            <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+              <div id="bar-temp" class="bg-brand-cyan h-full transition-all duration-500" style="width: 45%"></div>
+            </div>
+          </div>
+
+          <div class="bg-brand-card border border-slate-800 rounded-xl p-4 sm:p-5 min-w-0">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-mono mb-2 gap-2">
+              <span class="truncate">MONÓXIDO CHIMENEA (CO)</span>
+              <i data-lucide="wind" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            </div>
+            <div class="text-2xl sm:text-3xl font-extrabold font-mono text-white" id="kpi-co">24 <span class="text-sm font-normal text-slate-400">ppm</span></div>
+            <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+              <div id="bar-co" class="bg-emerald-400 h-full transition-all duration-500" style="width: 24%"></div>
+            </div>
+          </div>
+
+          <div class="bg-brand-card border border-slate-800 rounded-xl p-4 sm:p-5 min-w-0">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-mono mb-2 gap-2">
+              <span class="truncate">EFICIENCIA TÉRMICA</span>
+              <i data-lucide="zap" class="w-4 h-4 text-amber-400 shrink-0"></i>
+            </div>
+            <div class="text-2xl sm:text-3xl font-extrabold font-mono text-white" id="kpi-eff">91.8 <span class="text-sm font-normal text-slate-400">%</span></div>
+            <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+              <div id="bar-eff" class="bg-amber-400 h-full transition-all duration-500" style="width: 91%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Consola de Eventos -->
+        <div class="bg-brand-dark border border-slate-800 rounded-xl p-4 font-mono text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-slate-400 mb-2">
+            <span>LOG DE TELEMETRÍA &amp; INTERLOCKS DE SEGURIDAD</span>
+            <span id="scada-status-badge" class="text-emerald-400 font-bold">SISTEMA SIN ALARMAS</span>
+          </div>
+          <div id="scada-log" class="text-slate-300 space-y-1 max-h-28 overflow-y-auto break-words">
+            <div>[OK] Lazos PID de combustión estabilizados. Válvula modulante al 62%.</div>
+            <div>[OK] Presión diferencial filtros HEPA UMA-01 dentro de rango nominal (145 Pa).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- GALERÍA FOTOGRÁFICA DE OPERACIONES Y TERRENO                          -->
+  <!-- ===================================================================== -->
+  <section id="galeria" class="py-16 sm:py-24 bg-brand-panel/40 border-t border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      <div class="mb-10 max-w-3xl">
+        <span class="font-mono text-xs uppercase tracking-widest text-brand-orange">Registro Visual</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-2">Galería de Operaciones &amp; Ejecución en Planta</h2>
+        <p class="text-slate-400 text-sm sm:text-base mt-3">
+          Espacio listo para mostrar fotografías reales de inspecciones, salas de calderas, climatización HVAC, montajes y trabajos en terreno. Solo cambia las rutas <code class="text-brand-cyan">src</code> por tus imágenes reales.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Foto 1 -->
+        <figure class="bg-brand-card border border-slate-800 rounded-2xl overflow-hidden group">
+          <div class="overflow-hidden h-52 sm:h-56">
+            <img
+              src="https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?auto=format&fit=crop&w=900&q=80"
+              alt="Inspección y mantenimiento de equipos térmicos e industriales"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
+          <figcaption class="p-4">
+            <span class="font-mono text-[11px] uppercase text-brand-orange">Salas Térmicas &amp; Vapor</span>
+            <h3 class="text-white font-bold text-base mt-1">Revisión de Calderas y Líneas de Proceso</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Control operacional, seguridad y preparación documental bajo DS 10.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Foto 2 -->
+        <figure class="bg-brand-card border border-slate-800 rounded-2xl overflow-hidden group">
+          <div class="overflow-hidden h-52 sm:h-56">
+            <img
+              src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=900&q=80"
+              alt="Trabajos mecánicos, soldadura y montaje industrial"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
+          <figcaption class="p-4">
+            <span class="font-mono text-[11px] uppercase text-brand-cyan">Mecánica &amp; Montajes</span>
+            <h3 class="text-white font-bold text-base mt-1">Intervenciones en Terreno y Estructuras</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Ejecución con cuadrillas calificadas, matriz de riesgos y PTS vigentes.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Foto 3 -->
+        <figure class="bg-brand-card border border-slate-800 rounded-2xl overflow-hidden group sm:col-span-2 lg:col-span-1">
+          <div class="overflow-hidden h-52 sm:h-56">
+            <img
+              src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=900&q=80"
+              alt="Instrumentación, control eléctrico y monitoreo de planta"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
+          <figcaption class="p-4">
+            <span class="font-mono text-[11px] uppercase text-emerald-400">Control &amp; Climatización</span>
+            <h3 class="text-white font-bold text-base mt-1">Tableros, HVAC y Continuidad Operacional</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Supervisión técnica para plantas alimentarias, comerciales e industriales.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VERIFICADOR NORMATIVO DS 10 / SEC                                     -->
+  <!-- ===================================================================== -->
+  <section id="normativa" class="py-16 sm:py-24 bg-brand-panel/50 border-y border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div class="lg:col-span-5 min-w-0">
+          <span class="font-mono text-xs uppercase tracking-widest text-brand-orange">Auditoría &amp; Cumplimiento</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-2">Checklist Rápido DS 10 MINSAL &amp; SEC</h2>
+          <p class="text-slate-400 text-sm sm:text-base mt-4 leading-relaxed">
+            Marca los puntos que tu planta ya tiene al día para estimar el nivel de preparación documental y técnica ante inspecciones y auditorías.
+          </p>
+
+          <div class="mt-6 p-5 rounded-2xl bg-brand-card border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-semibold text-slate-300">Índice de Cumplimiento Estimado</span>
+              <span id="compliance-score" class="font-mono text-xl font-extrabold text-brand-orange">40%</span>
+            </div>
+            <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
+              <div id="compliance-bar" class="bg-gradient-to-r from-brand-orange to-emerald-400 h-full transition-all duration-300" style="width: 40%"></div>
+            </div>
+            <p id="compliance-msg" class="text-xs text-slate-400 mt-3">
+              Requiere regularización documental o pruebas técnicas para evitar observaciones en fiscalizaciones.
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3 min-w-0">
+          <label class="flex items-start gap-3.5 p-4 rounded-xl bg-brand-card border border-slate-800 cursor-pointer hover:border-brand-orange/50 transition-colors">
+            <input type="checkbox" checked onchange="updateCompliance()" class="compliance-check mt-1 w-5 h-5 accent-orange-500 shrink-0">
+            <div class="min-w-0">
+              <span class="font-bold text-white text-sm sm:text-base block">Registro SEREMI de Salud &amp; Libro de Vida Actualizado</span>
+              <span class="text-xs sm:text-sm text-slate-400">Inscripción vigente del generador de vapor o autoclave conforme al Decreto Supremo N° 10.</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3.5 p-4 rounded-xl bg-brand-card border border-slate-800 cursor-pointer hover:border-brand-orange/50 transition-colors">
+            <input type="checkbox" checked onchange="updateCompliance()" class="compliance-check mt-1 w-5 h-5 accent-orange-500 shrink-0">
+            <div class="min-w-0">
+              <span class="font-bold text-white text-sm sm:text-base block">Pruebas Hidrostáticas &amp; Calibración de Válvulas de Seguridad</span>
+              <span class="text-xs sm:text-sm text-slate-400">Certificación periódica de apertura y estanqueidad según exigencias normativas y de mantenimiento.</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3.5 p-4 rounded-xl bg-brand-card border border-slate-800 cursor-pointer hover:border-brand-orange/50 transition-colors">
+            <input type="checkbox" onchange="updateCompliance()" class="compliance-check mt-1 w-5 h-5 accent-orange-500 shrink-0">
+            <div class="min-w-0">
+              <span class="font-bold text-white text-sm sm:text-base block">Medición / Análisis de Gases de Combustión (CO / O₂)</span>
+              <span class="text-xs sm:text-sm text-slate-400">Control con analizador calibrado para verificar combustión segura y eficiencia energética.</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3.5 p-4 rounded-xl bg-brand-card border border-slate-800 cursor-pointer hover:border-brand-orange/50 transition-colors">
+            <input type="checkbox" onchange="updateCompliance()" class="compliance-check mt-1 w-5 h-5 accent-orange-500 shrink-0">
+            <div class="min-w-0">
+              <span class="font-bold text-white text-sm sm:text-base block">Operador Calificado &amp; Procedimientos Seguros de Operación (PTS)</span>
+              <span class="text-xs sm:text-sm text-slate-400">Personal competente, matrices de riesgo vigentes y protocolos claros en sala de máquinas.</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3.5 p-4 rounded-xl bg-brand-card border border-slate-800 cursor-pointer hover:border-brand-orange/50 transition-colors">
+            <input type="checkbox" onchange="updateCompliance()" class="compliance-check mt-1 w-5 h-5 accent-orange-500 shrink-0">
+            <div class="min-w-0">
+              <span class="font-bold text-white text-sm sm:text-base block">Plan de Mantenimiento Preventivo HVAC / Extracción Industrial</span>
+              <span class="text-xs sm:text-sm text-slate-400">Trazabilidad de limpieza de ductos, revisión de UMAS, cambio de filtros y balanceo.</span>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- COTIZADOR TÉCNICO & SOLICITUD EN TERRENO                              -->
+  <!-- ===================================================================== -->
+  <section id="cotizador" class="py-16 sm:py-24">
+    <div class="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8">
+      <div class="bg-brand-panel border border-slate-800 rounded-2xl p-6 sm:p-10 shadow-2xl">
+        <div class="text-center mb-8">
+          <span class="font-mono text-xs uppercase tracking-widest text-brand-orange">Ingeniería en Terreno</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-2">Solicitar Levantamiento o Cotización</h2>
+          <p class="text-slate-400 text-sm sm:text-base mt-2">
+            Completa los antecedentes de tu requerimiento para generar un mensaje estructurado hacia WhatsApp técnico.
+          </p>
+        </div>
+
+        <form id="quote-form" onsubmit="sendWhatsAppQuote(event)" class="space-y-5">
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div class="min-w-0">
+              <label class="block text-xs font-mono uppercase text-slate-400 mb-2">Nombre / Cargo</label>
+              <input type="text" id="q-name" required placeholder="Ej: Jefe de Mantenimiento" class="w-full px-4 py-3 rounded-xl bg-brand-dark border border-slate-700 text-white text-sm focus:outline-none focus:border-brand-orange">
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-mono uppercase text-slate-400 mb-2">Empresa / Planta</label>
+              <input type="text" id="q-company" required placeholder="Ej: Planta Alimentos Quilicura" class="w-full px-4 py-3 rounded-xl bg-brand-dark border border-slate-700 text-white text-sm focus:outline-none focus:border-brand-orange">
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div class="min-w-0">
+              <label class="block text-xs font-mono uppercase text-slate-400 mb-2">Área de Servicio</label>
+              <select id="q-service" class="w-full px-4 py-3 rounded-xl bg-brand-dark border border-slate-700 text-white text-sm focus:outline-none focus:border-brand-orange">
+                <option value="Mantenimiento Industrial & Mecánico">Mantenimiento Industrial &amp; Mecánico</option>
+                <option value="Sistemas HVAC, UMAS & Extracción">Sistemas HVAC, UMAS &amp; Extracción</option>
+                <option value="Calderas, Vapor & Normativa DS 10">Calderas, Vapor &amp; Normativa DS 10</option>
+                <option value="Instrumentación, Control & Telemetría">Instrumentación, Control &amp; Telemetría</option>
+                <option value="Limpieza Técnica & Pintura Industrial">Limpieza Técnica &amp; Pintura Industrial</option>
+                <option value="Estructuras Metálicas & Obras Civiles">Estructuras Metálicas &amp; Obras Civiles</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-mono uppercase text-slate-400 mb-2">Ubicación / Comuna</label>
+              <input type="text" id="q-location" required placeholder="Ej: Santiago, San Felipe, Ovalle..." class="w-full px-4 py-3 rounded-xl bg-brand-dark border border-slate-700 text-white text-sm focus:outline-none focus:border-brand-orange">
+            </div>
+          </div>
+
+          <div class="min-w-0">
+            <label class="block text-xs font-mono uppercase text-slate-400 mb-2">Detalle Técnico del Requerimiento</label>
+            <textarea id="q-detail" rows="3" required placeholder="Describe equipos involucrados, urgencia, normativa aplicable o necesidad de visita en terreno..." class="w-full px-4 py-3 rounded-xl bg-brand-dark border border-slate-700 text-white text-sm focus:outline-none focus:border-brand-orange"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-brand-orange to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold text-base transition-all glow-orange flex items-center justify-center gap-2.5">
+            <i data-lucide="send" class="w-5 h-5 shrink-0"></i>
+            <span>Enviar Requerimiento por WhatsApp Técnico</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="bg-brand-dark border-t border-slate-800/80 py-12">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+      <div class="min-w-0">
+        <div class="font-extrabold text-white text-lg">TERMODINÁMICA <span class="text-brand-orange">GESTIÓN &amp; CONTROL INDUSTRIAL</span></div>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Ingeniería de Mantenimiento, Control Térmico, Obras y Continuidad Operacional • Chile</p>
+      </div>
+      <div class="text-xs text-slate-500 font-mono">
+        © 2026 Termodinámica Gestión &amp; Control Industrial. Todos los derechos reservados.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE FICHA TÉCNICA CON FOTOGRAFÍA                                 -->
+  <!-- ===================================================================== -->
+  <div id="service-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-brand-panel border border-slate-700 rounded-2xl max-w-lg w-full p-5 sm:p-7 relative shadow-2xl my-auto">
+      <button onclick="closeModal()" aria-label="Cerrar ficha técnica" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="rounded-xl overflow-hidden border border-slate-800 mb-4 h-44">
+        <img id="modal-img" src="" alt="" class="w-full h-full object-cover" />
+      </div>
+
+      <span id="modal-tag" class="font-mono text-xs uppercase text-brand-orange">Ficha Técnica</span>
+      <h3 id="modal-title" class="text-xl sm:text-2xl font-extrabold text-white mt-1 mb-2"></h3>
+      <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed mb-4"></p>
+
+      <div class="bg-brand-dark rounded-xl p-4 border border-slate-800 mb-5">
+        <div class="font-mono text-xs text-brand-cyan uppercase mb-2">Alcance Técnico &amp; Entregables:</div>
+        <ul id="modal-bullets" class="text-xs sm:text-sm text-slate-300 space-y-2 list-disc list-inside"></ul>
+      </div>
+
+      <a href="#cotizador" onclick="closeModal()" class="w-full py-3 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold text-sm flex items-center justify-center gap-2">
+        <span>Cotizar esta Especialidad</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS INTERACTIVOS                                                  -->
+  <!-- ===================================================================== -->
+  <script>
+    // Inicializar íconos Lucide
+    lucide.createIcons();
+
+    // Menú móvil responsivo
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    mobileBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Catálogo de servicios (incluye campo `image` para colocar tus fotos reales)
+    const servicesData = [
+      {
+        category: 'termica',
+        tag: 'Térmica & Vapor',
+        icon: 'flame',
+        color: 'text-brand-orange',
+        image: 'https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?auto=format&fit=crop&w=900&q=80',
+        title: 'Calderas, Vapor & Combustión',
+        short: 'Mantenimiento preventivo y correctivo de calderas, quemadores, redes de vapor, condensado y cumplimiento DS 10.',
+        bullets: [
+          'Análisis de gases de combustión (CO, O₂ y eficiencia térmica) con instrumento calibrado.',
+          'Preparación técnica y documental para pruebas hidrostáticas y fiscalización DS 10.',
+          'Revisión de válvulas de seguridad, trampas de vapor, estanques y líneas de proceso.'
+        ]
+      },
+      {
+        category: 'termica',
+        tag: 'Climatización Industrial',
+        icon: 'wind',
+        color: 'text-brand-cyan',
+        image: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=900&q=80',
+        title: 'Sistemas HVAC, UMAS & Extracción',
+        short: 'Mantenimiento, inspección y mejora de Unidades Manejadoras de Aire, extractores de aire y ventilación forzada.',
+        bullets: [
+          'Mantenimiento de UMAS, extractores centrífugos, inyección y extracción en plantas.',
+          'Limpieza de serpentines, revisión de correas/rodamientos y recambio de filtración.',
+          'Enfoque especial en plantas alimentarias y áreas con control ambiental estricto.'
+        ]
+      },
+      {
+        category: 'mantenimiento',
+        tag: 'Confiabilidad',
+        icon: 'wrench',
+        color: 'text-amber-400',
+        image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80',
+        title: 'Mantenimiento Industrial & Gestión en Terreno',
+        short: 'Ejecución de rutinas preventivas, reparaciones correctivas, paradas de planta y gestión de activos con trazabilidad.',
+        bullets: [
+          'Liderazgo de equipos en terreno con Procedimientos de Trabajo Seguro (PTS) y matrices de riesgo.',
+          'Mantenimiento de bombas, transmisiones, equipos auxiliares y activos críticos.',
+          'Informes técnicos con respaldo fotográfico, diagnóstico y recomendaciones de mejora.'
+        ]
+      },
+      {
+        category: 'mantenimiento',
+        tag: 'Automatización',
+        icon: 'cpu',
+        color: 'text-brand-cyan',
+        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+        title: 'Instrumentación, Control & Telemetría',
+        short: 'Integración de sensores, tableros eléctricos de fuerza/control, variadores y monitoreo de variables operacionales.',
+        bullets: [
+          'Verificación y calibración de señales de presión, temperatura, nivel y flujo.',
+          'Ordenamiento, rotulado y normalización de tableros de control y maniobra.',
+          'Visualización de indicadores clave para anticipar fallas y optimizar consumos.'
+        ]
+      },
+      {
+        category: 'infraestructura',
+        tag: 'Inocuidad & Protección',
+        icon: 'sparkles',
+        color: 'text-emerald-400',
+        image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=80',
+        title: 'Limpieza Técnica & Pintura Industrial',
+        short: 'Limpieza operacional profunda, sanitización de áreas/equipos y aplicación de recubrimientos industriales.',
+        bullets: [
+          'Limpieza técnica de estructuras, ductos y superficies en entornos productivos.',
+          'Preparación superficial y pintura epóxica o anticorrosiva según ambiente de exposición.',
+          'Ejecución ordenada sin interferir con la continuidad ni seguridad de la planta.'
+        ]
+      },
+      {
+        category: 'infraestructura',
+        tag: 'Ingeniería Estructural',
+        icon: 'layers',
+        color: 'text-brand-orange',
+        image: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=900&q=80',
+        title: 'Estructuras Metálicas & Obras Menores',
+        short: 'Fabricación y montaje de soportes, plataformas, ductería, aislación térmica y adecuaciones en planta.',
+        bullets: [
+          'Fabricación e instalación de estructuras metálicas, pasarelas y soportación de equipos.',
+          'Montaje de ductería de climatización/extracción y terminación de aislación.',
+          'Obras civiles menores y habilitaciones adaptadas a layout industrial.'
+        ]
+      }
+    ];
+
+    function renderServices(filter = 'all') {
+      const grid = document.getElementById('services-grid');
+      const filtered = filter === 'all'
+        ? servicesData
+        : servicesData.filter(s => s.category === filter);
+
+      grid.innerHTML = filtered.map(s => `
+        <article class="bg-brand-card border border-slate-800 hover:border-brand-orange/60 rounded-2xl overflow-hidden flex flex-col justify-between transition-all group">
+          <div>
+            <div class="h-40 w-full overflow-hidden bg-brand-dark border-b border-slate-800">
+              <img
+                src="${s.image}"
+                alt="${s.title}"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+            </div>
+            <div class="p-6 pb-0">
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-dark border border-slate-800 flex items-center justify-center ${s.color}">
+                  <i data-lucide="${s.icon}" class="w-5 h-5"></i>
+                </div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">${s.tag}</span>
+              </div>
+              <h3 class="text-lg font-bold text-white group-hover:text-brand-orange transition-colors mb-2">${s.title}</h3>
+              <p class="text-sm text-slate-400 leading-relaxed mb-5">${s.short}</p>
+            </div>
+          </div>
+
+          <div class="px-6 pb-6">
+            <button onclick="openServiceModal('${s.title.replace(/'/g, "\\'")}')" class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-brand-cyan hover:text-white transition-colors">
+              <span>Ver Ficha Técnica</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function filterServices(cat) {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === cat) {
+          btn.className = 'filter-btn active px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-brand-orange text-white transition-all';
+        } else {
+          btn.className = 'filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-brand-card text-slate-300 hover:text-white border border-slate-700 transition-all';
+        }
+      });
+      renderServices(cat);
+    }
+
+    function openServiceModal(title) {
+      const item = servicesData.find(s => s.title === title);
+      if (!item) return;
+
+      document.getElementById('modal-img').src = item.image;
+      document.getElementById('modal-img').alt = item.title;
+      document.getElementById('modal-tag').textContent = item.tag;
+      document.getElementById('modal-title').textContent = item.title;
+      document.getElementById('modal-desc').textContent = item.short;
+      document.getElementById('modal-bullets').innerHTML = item.bullets.map(b => `<li>${b}</li>`).join('');
+      document.getElementById('service-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('service-modal').classList.add('hidden');
+    }
+
+    // Cerrar modal al hacer clic fuera de la tarjeta
+    document.getElementById('service-modal').addEventListener('click', function (e) {
+      if (e.target === this) {
+        closeModal();
+      }
+    });
+
+    // Simulador SCADA interactivo
+    function setScadaMode(mode) {
+      const pEl = document.getElementById('kpi-pressure');
+      const tEl = document.getElementById('kpi-temp');
+      const cEl = document.getElementById('kpi-co');
+      const eEl = document.getElementById('kpi-eff');
+      const badge = document.getElementById('scada-status-badge');
+      const log = document.getElementById('scada-log');
+
+      if (mode === 'normal') {
+        pEl.innerHTML = '8.4 <span class="text-sm font-normal text-slate-400">bar</span>';
+        tEl.innerHTML = '18.5 <span class="text-sm font-normal text-slate-400">°C</span>';
+        cEl.innerHTML = '24 <span class="text-sm font-normal text-slate-400">ppm</span>';
+        eEl.innerHTML = '91.8 <span class="text-sm font-normal text-slate-400">%</span>';
+        document.getElementById('bar-pressure').style.width = '68%';
+        document.getElementById('bar-temp').style.width = '45%';
+        document.getElementById('bar-co').style.width = '24%';
+        document.getElementById('bar-eff').style.width = '91%';
+        badge.textContent = 'SISTEMA SIN ALARMAS';
+        badge.className = 'text-emerald-400 font-bold';
+        log.innerHTML = `
+          <div>[OK] Lazos PID de combustión estabilizados. Válvula modulante al 62%.</div>
+          <div>[OK] Presión diferencial filtros HEPA UMA-01 dentro de rango nominal (145 Pa).</div>
+        `;
+      } else if (mode === 'peak') {
+        pEl.innerHTML = '9.8 <span class="text-sm font-normal text-slate-400">bar</span>';
+        tEl.innerHTML = '21.2 <span class="text-sm font-normal text-slate-400">°C</span>';
+        cEl.innerHTML = '48 <span class="text-sm font-normal text-slate-400">ppm</span>';
+        eEl.innerHTML = '89.4 <span class="text-sm font-normal text-slate-400">%</span>';
+        document.getElementById('bar-pressure').style.width = '84%';
+        document.getElementById('bar-temp').style.width = '65%';
+        document.getElementById('bar-co').style.width = '48%';
+        document.getElementById('bar-eff').style.width = '89%';
+        badge.textContent = 'CARGA ALTA CONTROLADA';
+        badge.className = 'text-amber-400 font-bold';
+        log.innerHTML = `
+          <div class="text-amber-300">[INFO] Incremento de demanda de vapor en línea de proceso 2. Quemador al 88%.</div>
+          <div>[OK] Variadores VDF de extracción compensando caudal automáticamente.</div>
+        `;
+      } else if (mode === 'alarm') {
+        pEl.innerHTML = '10.9 <span class="text-sm font-normal text-red-400">bar</span>';
+        tEl.innerHTML = '26.4 <span class="text-sm font-normal text-red-400">°C</span>';
+        cEl.innerHTML = '135 <span class="text-sm font-normal text-red-400">ppm</span>';
+        eEl.innerHTML = '78.0 <span class="text-sm font-normal text-amber-400">%</span>';
+        document.getElementById('bar-pressure').style.width = '96%';
+        document.getElementById('bar-temp').style.width = '88%';
+        document.getElementById('bar-co').style.width = '85%';
+        document.getElementById('bar-eff').style.width = '78%';
+        badge.textContent = 'ALERTA PREVENTIVA ACTIVA';
+        badge.className = 'text-red-400 font-bold animate-pulse';
+        log.innerHTML = `
+          <div class="text-red-400">[ALERTA] Sobrepresión preventiva detectada. Enclavamiento de seguridad activado.</div>
+          <div class="text-amber-300">[ACCIÓN] Notificación enviada a Guardia de Mantenimiento y ajuste de relación aire/combustible.</div>
+        `;
+      }
+    }
+
+    // Verificador normativo DS 10
+    function updateCompliance() {
+      const checks = document.querySelectorAll('.compliance-check');
+      const total = checks.length;
+      const checked = Array.from(checks).filter(c => c.checked).length;
+      const pct = Math.round((checked / total) * 100);
+
+      document.getElementById('compliance-score').textContent = pct + '%';
+      document.getElementById('compliance-bar').style.width = pct + '%';
+
+      const msg = document.getElementById('compliance-msg');
+      if (pct === 100) {
+        msg.textContent = 'Excelente: tu planta cumple con los hitos críticos de inspección DS 10 y seguridad operacional.';
+      } else if (pct >= 60) {
+        msg.textContent = 'Nivel intermedio: existen brechas puntuales que conviene cerrar antes de la próxima auditoría.';
+      } else {
+        msg.textContent = 'Requiere regularización documental o pruebas técnicas para evitar observaciones en fiscalizaciones.';
+      }
+    }
+
+    // Envío de requerimiento por WhatsApp (reemplaza '56900000000' por el número real)
+    function sendWhatsAppQuote(e) {
+      e.preventDefault();
+      const name = document.getElementById('q-name').value.trim();
+      const company = document.getElementById('q-company').value.trim();
+      const service = document.getElementById('q-service').value;
+      const location = document.getElementById('q-location').value.trim();
+      const detail = document.getElementById('q-detail').value.trim();
+
+      const phone = '56900000000'; // <-- Reemplazar por el WhatsApp comercial de Termodinámica (ej: 56912345678)
+      const text =
+        `Hola *Termodinámica Gestión & Control Industrial*, solicito evaluación técnica:%0A%0A` +
+        `• *Contacto:* ${encodeURIComponent(name)}%0A` +
+        `• *Empresa / Planta:* ${encodeURIComponent(company)}%0A` +
+        `• *Especialidad:* ${encodeURIComponent(service)}%0A` +
+        `• *Ubicación:* ${encodeURIComponent(location)}%0A` +
+        `• *Detalle:* ${encodeURIComponent(detail)}`;
+
+      window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+    }
+
+    // Render inicial
+    renderServices('all');
+  </script>
+</body>
+</html>
